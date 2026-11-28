@@ -84,6 +84,8 @@ def claim(cid):
 
 @app.route("/claim/new", methods=["POST"])
 def new_claim():
+    if "uid" not in session:
+        return redirect(url_for("login"))
     db().execute(
         "INSERT INTO claims (user_id, merchant, amount, note, status) "
         "VALUES (?,?,?,?,'pending')",
