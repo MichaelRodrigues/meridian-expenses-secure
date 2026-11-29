@@ -9,6 +9,7 @@ There are more than six distinct, independently exploitable defects in this
 file and its siblings. They are not marked.
 """
 import hashlib
+import hmac
 import os
 import pickle
 import sqlite3
@@ -16,6 +17,7 @@ import subprocess
 
 from flask import (Flask, g, redirect, render_template, request, session,
                    send_file, url_for)
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = "meridian-dev-key"          # fixed across every deployment
@@ -36,8 +38,12 @@ def close(_exc):
         d.close()
 
 
-def hash_pw(pw):
-    return hashlib.md5(pw.encode()).hexdigest()
+def verify_password(stored_hash, password):
+    if stored_hash.startswith("scrypt:"):
+        return check_password_hash(stored_hash, password), False
+
+    legacy_hash = hashlib.md5(password.encode()).hexdigest()
+    return hmac.compare_digest(stored_hash, legacy_hash), True
 
 
 @app.route("/", methods=["GET"])
@@ -56,14 +62,25 @@ def login():
     if request.method == "POST":
         u = request.form.get("username", "")
         p = request.form.get("password", "")
-        q = (
-            "SELECT id, name, role FROM users "
-            "WHERE username = ? AND password = ?"
-        )
-        row = db().execute(q, (u, hash_pw(p))).fetchone()
+        row = db().execute(
+            "SELECT id, name, role, password FROM users WHERE username = ?",
+            (u,)
+        ).fetchone()
         if row:
-            session["uid"], session["name"], session["role"] = row["id"], row["name"], row["role"]
-            return redirect(url_for("index"))
+            valid, needs_rehash = verify_password(row["password"], p)
+            if valid:
+                if needs_rehash:
+                    new_hash = generate_password_hash(p, method="scrypt")
+                    db().execute(
+                        "UPDATE users SET password = ? "
+                        "WHERE id = ? AND password = ?",
+                        (new_hash, row["id"], row["password"])
+                    )
+                    db().commit()
+                session["uid"] = row["id"]
+                session["name"] = row["name"]
+                session["role"] = row["role"]
+                return redirect(url_for("index"))
         error = "Invalid username or password."
     return render_template("login.html", error=error)
 
