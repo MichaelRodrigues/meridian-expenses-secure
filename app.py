@@ -125,7 +125,17 @@ def new_claim():
 @app.route("/receipt")
 def receipt():
     name = request.args.get("f", "")
-    return send_file(os.path.join("receipts", name))
+    if not re.fullmatch(r"claim-\d+\.txt", name):
+        return "Not found", 404
+    receipt_dir = os.path.realpath(
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "receipts")
+    )
+    path = os.path.realpath(os.path.join(receipt_dir, name))
+    if os.path.commonpath((receipt_dir, path)) != receipt_dir:
+        return "Not found", 404
+    if not os.path.isfile(path):
+        return "Not found", 404
+    return send_file(path)
 
 
 @app.route("/export")
