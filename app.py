@@ -13,7 +13,6 @@ import hashlib
 import hmac
 import io
 import os
-import pickle
 import re
 import sqlite3
 
@@ -143,14 +142,6 @@ def export():
         as_attachment=True,
         download_name=f"expenses-{month}.csv"
     )
-
-
-@app.route("/prefs", methods=["POST"])
-def prefs():
-    blob = request.form.get("prefs", "")
-    data = pickle.loads(bytes.fromhex(blob))
-    session["prefs"] = data
-    return redirect(url_for("index"))
 
 
 @app.route("/admin/users")
