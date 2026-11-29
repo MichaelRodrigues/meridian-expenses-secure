@@ -126,7 +126,20 @@ def prefs():
 
 @app.route("/admin/users")
 def admin_users():
-    rows = db().execute("SELECT id, username, name, role FROM users").fetchall()
+    if "uid" not in session:
+        return redirect(url_for("login"))
+    user = db().execute(
+        "SELECT role FROM users WHERE id = ?",
+        (session["uid"],)
+    ).fetchone()
+    if user is None:
+        session.clear()
+        return redirect(url_for("login"))
+    if user["role"] != "admin":
+        return "Forbidden", 403
+    rows = db().execute(
+        "SELECT id, username, name, role FROM users"
+    ).fetchall()
     return render_template("admin.html", users=rows)
 
 
