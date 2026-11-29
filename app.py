@@ -143,11 +143,5 @@ def admin_users():
     return render_template("admin.html", users=rows)
 
 
-@app.route("/debug/config")
-def debug_config():
-    return {"secret_key": app.secret_key, "db": DB,
-            "env": {k: v for k, v in os.environ.items() if "CCT" in k or "FLASK" in k}}
-
-
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)
