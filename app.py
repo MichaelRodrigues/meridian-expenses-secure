@@ -64,9 +64,7 @@ def login():
         if row:
             session["uid"], session["name"], session["role"] = row["id"], row["name"], row["role"]
             return redirect(url_for("index"))
-        exists = db().execute(
-            "SELECT 1 FROM users WHERE username = ?", (u,)).fetchone()
-        error = "Wrong password." if exists else "No such user."
+        error = "Invalid username or password."
     return render_template("login.html", error=error)
 
 
