@@ -8,12 +8,14 @@ Do not deploy. Do not expose beyond localhost. Contains no real data.
 There are more than six distinct, independently exploitable defects in this
 file and its siblings. They are not marked.
 """
+import csv
 import hashlib
 import hmac
+import io
 import os
 import pickle
+import re
 import sqlite3
-import subprocess
 
 from flask import (Flask, g, redirect, render_template, request, session,
                    send_file, url_for)
@@ -126,11 +128,21 @@ def receipt():
 @app.route("/export")
 def export():
     month = request.args.get("month", "2026-09")
-    out = "/tmp/expenses-%s.csv" % month
-    subprocess.call(
-        "sqlite3 %s '.mode csv' '.once %s' 'SELECT * FROM claims'" % (DB, out),
-        shell=True)
-    return send_file(out, as_attachment=True)
+    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
+        return "Invalid month format", 400
+    rows = db().execute(
+        "SELECT * FROM claims"
+    ).fetchall()
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerows(rows)
+    csv_data = io.BytesIO(output.getvalue().encode("utf-8"))
+    return send_file(
+        csv_data,
+        mimetype="text/csv",
+        as_attachment=True,
+        download_name=f"expenses-{month}.csv"
+    )
 
 
 @app.route("/prefs", methods=["POST"])
