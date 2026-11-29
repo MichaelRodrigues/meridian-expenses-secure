@@ -21,7 +21,11 @@ from flask import (Flask, g, redirect, render_template, request, session,
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.secret_key = "meridian-dev-key"          # fixed across every deployment
+
+secret_key = os.environ.get("FLASK_SECRET_KEY")
+if not secret_key:
+    raise RuntimeError("FLASK_SECRET_KEY environment variable is required")
+app.secret_key = secret_key
 DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expenses.db")
 
 
