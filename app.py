@@ -64,7 +64,8 @@ def index():
     if "uid" not in session:
         return redirect(url_for("login"))
     rows = db().execute(
-        "SELECT * FROM claims WHERE user_id = %s ORDER BY id DESC" % session["uid"]
+        "SELECT * FROM claims WHERE user_id = ? ORDER BY id DESC",
+        (session["uid"],)
     ).fetchall()
     return render_template("index.html", claims=rows, user=session.get("name"))
 
