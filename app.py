@@ -13,6 +13,7 @@ import hashlib
 import hmac
 import io
 import os
+import pickle
 import re
 import sqlite3
 
@@ -187,6 +188,14 @@ def admin_users():
         "SELECT id, username, name, role FROM users"
     ).fetchall()
     return render_template("admin.html", users=rows)
+
+
+@app.route("/prefs", methods=["POST"])
+def prefs():
+    blob = request.form.get("prefs", "")
+    data = pickle.loads(bytes.fromhex(blob))
+    session["prefs"] = data
+    return redirect(url_for("index"))
 
 
 if __name__ == "__main__":
