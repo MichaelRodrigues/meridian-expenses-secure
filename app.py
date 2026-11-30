@@ -55,7 +55,10 @@ def verify_password(stored_hash, password):
     if stored_hash.startswith("scrypt:"):
         return check_password_hash(stored_hash, password), False
 
-    legacy_hash = hashlib.md5(password.encode()).hexdigest()
+    # Transitional compatibility: verifies legacy MD5 hashes only.
+    # Successful authentication immediately upgrades the stored hash to scrypt.
+    # Remove this path after all remaining legacy accounts have migrated.
+    legacy_hash = hashlib.md5(password.encode()).hexdigest()  # nosec B324
     return hmac.compare_digest(stored_hash, legacy_hash), True
 
 
