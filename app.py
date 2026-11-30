@@ -26,7 +26,15 @@ secret_key = os.environ.get("FLASK_SECRET_KEY")
 if not secret_key:
     raise RuntimeError("FLASK_SECRET_KEY environment variable is required")
 app.secret_key = secret_key
-DB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expenses.db")
+DB = os.path.abspath(
+    os.environ.get(
+        "DATABASE_PATH",
+        os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            "expenses.db"
+        )
+    )
+)
 
 
 def db():
