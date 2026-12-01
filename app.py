@@ -113,8 +113,8 @@ def claim(cid):
     if "uid" not in session:
         return redirect(url_for("login"))
     row = db().execute(
-        "SELECT * FROM claims WHERE id = ?",
-        (cid,)
+        "SELECT * FROM claims WHERE id = ? AND user_id = ?",
+        (cid, session["uid"])
     ).fetchone()
     if row is None:
         return "Not found", 404
