@@ -7,3 +7,8 @@ __pycache__/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Local IDE and database backup files
+.idea/
+*.db.cwe759-backup
+PROJECT_NOTES.md
